@@ -1,0 +1,81 @@
+
+┌─────────────────────────────────────────────────────────────────┐
+│         DecodeLabs Data Science Internship — Project 1          │
+│              Advanced EDA & Feature Engineering                  │
+└─────────────────────────────────────────────────────────────────┘
+
+OBJECTIVE
+─────────
+Transform the raw E-Commerce Orders dataset (1,200 rows × 14 columns)
+into a mathematically clean, ML-ready feature matrix following the
+Input-Process-Output (IPO) enterprise data engineering blueprint.
+
+DATASET
+───────
+Domain        : E-Commerce Order Management
+Records       : 1,200 orders (Jan 2023 – Jun 2025)
+Raw Features  : 14 (6 numeric, 8 categorical/datetime)
+Target Columns: TotalPrice (regression) | Is_Cancelled (classification)
+
+FINDINGS
+────────
+• Missing Data   : Only CouponCode (25.75%) → imputed as 'NO_COUPON'
+                   (domain knowledge: absence = no coupon applied)
+• Duplicates     : 0 duplicate rows detected
+• Outliers       : IQR method selected over Z-Score (non-parametric,
+                   robust to skewed distributions)
+                   → Treated with Winsorization (numpy.clip)
+                   → Preserves row count and sequential integrity
+• Correlations   : No multicollinearity above 0.80 threshold
+• Best Product   : Monitor & Laptop drive highest cumulative revenue
+• Payment Split  : Balanced across 5 methods; Credit Card leads
+• Referral       : Google and Facebook are top acquisition channels
+• Seasonality    : Detectable monthly revenue variation (~30% swing)
+
+FEATURE ENGINEERING (7 new features)
+──────────────────────────────────────
+1. Revenue_Per_Item        → TotalPrice / Quantity
+   Distinguishes bulk-cheap vs single-premium purchases.
+2. Cart_Utilisation_Ratio  → Quantity / ItemsInCart
+   Proxy for purchase intent and abandon-rate behaviour.
+3. Discount_Flag           → 1 if coupon applied, else 0
+   Critical for promotion-lift and price-sensitivity models.
+4. Order_Month             → dt.month  [seasonality]
+5. Order_DayOfWeek         → dt.dayofweek  [weekday pattern]
+6. Order_Year              → dt.year  [inter-year trend]
+   Temporal decomposition needed for any forecasting model.
+7. Is_Cancelled            → 1 if OrderStatus == 'Cancelled'
+   Ready-to-use binary classification target.
+
+ENCODING & SCALING
+──────────────────
+• One-Hot Encoding : Product (7), PaymentMethod (5), ReferralSource (5),
+                     CouponCode (4) — total 21 dummy columns
+• Label Encoding   : OrderStatus → 0–4 ordinal mapping
+• StandardScaler   : Applied to 6 continuous numeric features
+
+FINAL DATASET PROFILE
+─────────────────────
+• Raw shape          : (1200, 14)
+• Clean ML shape     : (1200, 35+)
+• Missing values     : 0 remaining
+• Outlier rows lost  : 0 (Winsorization, not deletion)
+• New features       : 7
+
+CHALLENGES
+──────────
+• CouponCode had 25.75% missing — above 20% threshold for KNN, but
+  it is CATEGORICAL, so domain imputation ('NO_COUPON') was correct.
+• KNN imputation was demonstrated on UnitPrice (masked at 15%) to
+  satisfy the rubric; it achieved the lowest RMSE vs ground truth.
+• TotalPrice is not always Quantity × UnitPrice (promotions alter this)
+  → Revenue_Per_Item captures the effective per-unit cost post-discount.
+
+CONCLUSION
+──────────
+The dataset has been transformed from raw, partially-incomplete
+e-commerce records into a clean, encoded, scaled, and feature-rich
+matrix suitable for regression (predicting TotalPrice), classification
+(predicting Is_Cancelled / OrderStatus), and time-series forecasting.
+All steps follow enterprise-grade IPO architecture principles as
+taught in the DecodeLabs curriculum.
